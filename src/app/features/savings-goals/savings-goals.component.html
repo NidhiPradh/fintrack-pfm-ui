@@ -1,0 +1,37 @@
+<app-page-header title="Savings goals" subtitle="Track progress towards what matters" icon="piggy-bank">
+  <button class="btn btn-primary" (click)="openForm()"><i class="bi bi-plus-lg me-1"></i>New goal</button>
+</app-page-header>
+
+<app-spinner [show]="loading"></app-spinner>
+
+<ng-template #goalCard let-g="goal">
+  <div class="card h-100"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-start">
+      <div class="fw-semibold">{{ g.goalName }}</div>
+      <span class="badge" [ngClass]="g.status === 'Completed' ? 'text-bg-success' : g.status === 'Cancelled' ? 'text-bg-secondary' : 'text-bg-primary'">{{ g.status }}</span>
+    </div>
+    <div class="fs-5 fw-semibold mt-2">{{ g.currentAmount | currency:'INR':'symbol':'1.0-0' }}
+      <span class="fs-6 text-muted fw-normal">/ {{ g.targetAmount | currency:'INR':'symbol':'1.0-0' }}</span></div>
+    <app-progress-bar class="d-block" [percent]="percent(g)" [invert]="true"></app-progress-bar>
+    <div class="small text-muted mt-1" *ngIf="g.targetDate"><i class="bi bi-calendar-event me-1"></i>Target {{ g.targetDate | date:'dd MMM yyyy' }}</div>
+    <button class="btn btn-sm btn-outline-primary mt-3" (click)="openForm(g)"><i class="bi bi-pencil me-1"></i>Update progress</button>
+  </div></div>
+</ng-template>
+
+<ng-container *ngIf="!loading">
+  <div class="row g-3">
+    <div class="col-md-6 col-xl-4" *ngFor="let g of active"><ng-container *ngTemplateOutlet="goalCard; context: { goal: g }"></ng-container></div>
+  </div>
+  <app-empty-state *ngIf="!goals.length" icon="piggy-bank" title="No savings goals yet" message="Set a target and watch your progress grow."></app-empty-state>
+
+  <ng-container *ngIf="closed.length">
+    <h2 class="h6 text-muted text-uppercase mt-4 mb-3">Completed &amp; cancelled</h2>
+    <div class="row g-3">
+      <div class="col-md-6 col-xl-4" *ngFor="let g of closed"><ng-container *ngTemplateOutlet="goalCard; context: { goal: g }"></ng-container></div>
+    </div>
+  </ng-container>
+</ng-container>
+
+<app-modal *ngIf="showForm" [title]="editing ? 'Update goal' : 'New goal'" (closed)="closeForm()">
+  <app-goal-form [goal]="editing" [saving]="saving" (save)="save($event)" (cancel)="closeForm()"></app-goal-form>
+</app-modal>

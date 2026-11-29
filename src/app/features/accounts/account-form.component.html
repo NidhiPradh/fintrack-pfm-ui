@@ -1,0 +1,34 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="mb-3">
+    <label class="form-label">Account name</label>
+    <input class="form-control" formControlName="accountName" placeholder="e.g. HDFC Bank"
+           [class.is-invalid]="form.controls.accountName.invalid && form.controls.accountName.touched">
+    <app-field-error [control]="form.controls.accountName" label="Account name"></app-field-error>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-6">
+      <label class="form-label">Type</label>
+      <select class="form-select" formControlName="accountType">
+        <option *ngFor="let t of types" [value]="t">{{ t }}</option>
+      </select>
+    </div>
+    <div class="col-6">
+      <label class="form-label">Currency</label>
+      <input class="form-control text-uppercase" formControlName="currencyCode" maxlength="3"
+             [class.is-invalid]="form.controls.currencyCode.invalid && form.controls.currencyCode.touched">
+      <app-field-error [control]="form.controls.currencyCode" label="Currency"></app-field-error>
+    </div>
+  </div>
+  <div class="mb-4">
+    <label class="form-label">Opening balance</label>
+    <input type="number" step="0.01" class="form-control" formControlName="openingBalance"
+           [class.is-invalid]="form.controls.openingBalance.invalid && form.controls.openingBalance.touched">
+    <app-field-error [control]="form.controls.openingBalance" label="Opening balance"></app-field-error>
+  </div>
+  <div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel.emit()" [disabled]="saving">Cancel</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving">
+      <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>{{ account ? 'Update' : 'Create' }}
+    </button>
+  </div>
+</form>

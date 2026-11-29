@@ -1,0 +1,28 @@
+<app-page-header title="Recurring transactions" subtitle="Schedules processed automatically when due" icon="arrow-repeat">
+  <button class="btn btn-primary" (click)="showForm = true"><i class="bi bi-plus-lg me-1"></i>New schedule</button>
+</app-page-header>
+
+<app-spinner [show]="loading"></app-spinner>
+<div class="card" *ngIf="!loading">
+  <div class="table-responsive" *ngIf="items.length; else empty">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th>Category</th><th>Account</th><th>Frequency</th><th>Next due</th><th>Status</th><th class="text-end">Amount</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let r of items">
+          <td>{{ r.categoryId | lookup:categories:'categoryId':'categoryName' }}</td>
+          <td>{{ r.accountId | lookup:accounts:'accountId':'accountName' }}</td>
+          <td><span class="badge text-bg-light border">{{ r.frequency }}</span></td>
+          <td>{{ r.nextDueDate | date:'dd MMM yyyy' }}</td>
+          <td><span class="badge" [ngClass]="r.isActive ? 'text-bg-success' : 'text-bg-secondary'">{{ r.isActive ? 'Active' : 'Paused' }}</span></td>
+          <td class="text-end" [ngClass]="r.transactionType === 'Income' ? 'amount-income' : 'amount-expense'">
+            {{ r.transactionType === 'Income' ? '+' : '−' }}{{ r.amount | currency:'INR':'symbol':'1.2-2' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template #empty><app-empty-state icon="arrow-repeat" title="No recurring schedules" message="Rent, salary, subscriptions — set them once."></app-empty-state></ng-template>
+</div>
+
+<app-modal *ngIf="showForm" title="New recurring schedule" size="lg" (closed)="showForm = false">
+  <app-recurring-form [accounts]="accounts" [categories]="categories" [saving]="saving" (save)="save($event)" (cancel)="showForm = false"></app-recurring-form>
+</app-modal>

@@ -1,0 +1,62 @@
+<app-page-header title="Transactions" subtitle="Income and expenses across all accounts" icon="arrow-left-right">
+  <button class="btn btn-primary" (click)="openForm()"><i class="bi bi-plus-lg me-1"></i>Add transaction</button>
+</app-page-header>
+
+<form class="card card-body mb-3" [formGroup]="filterForm" (ngSubmit)="load()">
+  <div class="row g-2 align-items-end">
+    <div class="col-6 col-md-2"><label class="form-label small mb-1">From</label><input type="date" class="form-control form-control-sm" formControlName="fromDate"></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1">To</label><input type="date" class="form-control form-control-sm" formControlName="toDate"></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1">Account</label>
+      <select class="form-select form-select-sm" formControlName="accountId"><option [ngValue]="null">All</option>
+        <option *ngFor="let a of accounts" [ngValue]="a.accountId">{{ a.accountName }}</option></select></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1">Category</label>
+      <select class="form-select form-select-sm" formControlName="categoryId"><option [ngValue]="null">All</option>
+        <option *ngFor="let c of categories" [ngValue]="c.categoryId">{{ c.categoryName }}</option></select></div>
+    <div class="col-6 col-md-2"><label class="form-label small mb-1">Type</label>
+      <select class="form-select form-select-sm" formControlName="transactionType"><option value="">All</option>
+        <option>Income</option><option>Expense</option></select></div>
+    <div class="col-6 col-md-2 d-flex gap-2">
+      <button class="btn btn-sm btn-primary flex-fill" type="submit"><i class="bi bi-funnel me-1"></i>Filter</button>
+      <button class="btn btn-sm btn-outline-secondary" type="button" (click)="resetFilters()" title="Reset"><i class="bi bi-x-lg"></i></button>
+    </div>
+  </div>
+</form>
+
+<div class="row g-3 mb-3" *ngIf="!loading && transactions.length">
+  <div class="col-md-4"><app-stat-card label="Income" [value]="totals.income" icon="arrow-down-left-circle" variant="success"></app-stat-card></div>
+  <div class="col-md-4"><app-stat-card label="Expenses" [value]="totals.expense" icon="arrow-up-right-circle" variant="danger"></app-stat-card></div>
+  <div class="col-md-4"><app-stat-card label="Net" [value]="totals.net" icon="graph-up" variant="info"></app-stat-card></div>
+</div>
+
+<app-spinner [show]="loading"></app-spinner>
+<div class="card" *ngIf="!loading">
+  <div class="table-responsive" *ngIf="transactions.length; else empty">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th>Date</th><th>Description</th><th>Category</th><th>Account</th><th class="text-end">Amount</th><th></th></tr></thead>
+      <tbody>
+        <tr *ngFor="let t of transactions; trackBy: trackById">
+          <td class="text-nowrap">{{ t.transactionDate | date:'dd MMM yyyy, HH:mm' }}</td>
+          <td>{{ t.description || '—' }}</td>
+          <td><span class="badge text-bg-light border">{{ t.categoryName || (t.categoryId | lookup:categories:'categoryId':'categoryName') }}</span></td>
+          <td>{{ t.accountName || (t.accountId | lookup:accounts:'accountId':'accountName') }}</td>
+          <td class="text-end text-nowrap" [ngClass]="t.transactionType === 'Income' ? 'amount-income' : 'amount-expense'">
+            {{ t.transactionType === 'Income' ? '+' : '−' }}{{ t.amount | currency:'INR':'symbol':'1.2-2' }}
+          </td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-sm btn-link" (click)="openForm(t)" title="Edit"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-link text-danger" (click)="deleting = t" title="Delete"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template #empty><app-empty-state icon="receipt" title="No transactions found" message="Adjust the filters or add a new transaction."></app-empty-state></ng-template>
+</div>
+
+<app-modal *ngIf="showForm" [title]="editing ? 'Edit transaction' : 'Add transaction'" size="lg" (closed)="closeForm()">
+  <app-transaction-form [transaction]="editing" [accounts]="accounts" [categories]="categories" [saving]="saving"
+    (save)="save($event)" (cancel)="closeForm()"></app-transaction-form>
+</app-modal>
+
+<app-confirm-dialog *ngIf="deleting" title="Delete transaction" message="This permanently removes the transaction and updates the account balance."
+  confirmText="Delete" [busy]="saving" (confirmed)="confirmDelete()" (cancelled)="deleting = null"></app-confirm-dialog>

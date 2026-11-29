@@ -1,0 +1,25 @@
+<h2 class="h4 mb-3">Sign in</h2>
+<div *ngIf="expired" class="alert alert-warning py-2">Your session expired. Please sign in again.</div>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="mb-3">
+    <label class="form-label" for="email">Email</label>
+    <input id="email" type="email" class="form-control" formControlName="email" autocomplete="username"
+           [class.is-invalid]="form.controls.email.invalid && form.controls.email.touched">
+    <app-field-error [control]="form.controls.email" label="Email"></app-field-error>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="password">Password</label>
+    <div class="input-group">
+      <input id="password" [type]="showPassword ? 'text' : 'password'" class="form-control" formControlName="password"
+             autocomplete="current-password" [class.is-invalid]="form.controls.password.invalid && form.controls.password.touched">
+      <button type="button" class="btn btn-outline-secondary" (click)="showPassword = !showPassword" tabindex="-1">
+        <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+      </button>
+    </div>
+    <app-field-error [control]="form.controls.password" label="Password"></app-field-error>
+  </div>
+  <button class="btn btn-primary w-100" type="submit" [disabled]="loading">
+    <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Sign in
+  </button>
+</form>
+<p class="text-center text-muted mt-3 mb-0">New to FinTrack? <a routerLink="/auth/register">Create an account</a></p>

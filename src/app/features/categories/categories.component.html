@@ -1,0 +1,27 @@
+<app-page-header title="Categories" subtitle="Default and custom income / expense categories" icon="tags">
+  <button class="btn btn-primary" (click)="showForm = true"><i class="bi bi-plus-lg me-1"></i>New category</button>
+</app-page-header>
+
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link cursor-pointer" [class.active]="tab === 'Expense'" (click)="tab = 'Expense'">Expense</a></li>
+  <li class="nav-item"><a class="nav-link cursor-pointer" [class.active]="tab === 'Income'" (click)="tab = 'Income'">Income</a></li>
+</ul>
+
+<app-spinner [show]="loading"></app-spinner>
+<div class="card" *ngIf="!loading">
+  <ul class="list-group list-group-flush">
+    <li class="list-group-item d-flex justify-content-between align-items-center" *ngFor="let c of visible">
+      <span [class.text-muted]="!c.isActive">{{ c.categoryName }}</span>
+      <span>
+        <span class="badge text-bg-light border" *ngIf="c.userId === null">Default</span>
+        <span class="badge text-bg-primary" *ngIf="c.userId !== null">Custom</span>
+        <span class="badge text-bg-secondary ms-1" *ngIf="!c.isActive">Inactive</span>
+      </span>
+    </li>
+  </ul>
+  <app-empty-state *ngIf="!visible.length" icon="tags" title="No categories"></app-empty-state>
+</div>
+
+<app-modal *ngIf="showForm" title="New category" (closed)="showForm = false">
+  <app-category-form [saving]="saving" [defaultType]="tab" (save)="save($event)" (cancel)="showForm = false"></app-category-form>
+</app-modal>

@@ -1,0 +1,73 @@
+<app-page-header title="Dashboard" subtitle="Your financial overview" icon="speedometer2">
+  <input type="month" class="form-control" style="width:auto" [(ngModel)]="month" (ngModelChange)="load()">
+</app-page-header>
+
+<app-spinner [show]="loading"></app-spinner>
+
+<ng-container *ngIf="data && !loading">
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><app-stat-card label="Total balance" [value]="data.totalBalance" icon="wallet2"></app-stat-card></div>
+    <div class="col-sm-6 col-xl-3"><app-stat-card label="Income" [value]="data.monthlyIncome" icon="arrow-down-left-circle" variant="success"></app-stat-card></div>
+    <div class="col-sm-6 col-xl-3"><app-stat-card label="Expenses" [value]="data.monthlyExpenses" icon="arrow-up-right-circle" variant="danger"></app-stat-card></div>
+    <div class="col-sm-6 col-xl-3"><app-stat-card label="Monthly savings" [value]="data.monthlySavings" icon="piggy-bank" variant="info"
+        [hint]="'Savings rate ' + (data.savingsRate | number:'1.0-1') + '%'"></app-stat-card></div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card h-100"><div class="card-header bg-transparent fw-semibold d-flex justify-content-between">
+        Recent transactions <a routerLink="/transactions" class="small">View all</a></div>
+        <div class="table-responsive" *ngIf="data.recentTransactions.length; else noTx">
+          <table class="table align-middle mb-0">
+            <tbody>
+              <tr *ngFor="let t of data.recentTransactions">
+                <td><div>{{ t.description || t.categoryName || 'Transaction' }}</div>
+                  <div class="small text-muted">{{ t.transactionDate | date:'dd MMM yyyy' }}<span *ngIf="t.categoryName"> · {{ t.categoryName }}</span></div></td>
+                <td class="text-end" [ngClass]="t.transactionType === 'Income' ? 'amount-income' : 'amount-expense'">
+                  {{ t.transactionType === 'Income' ? '+' : '−' }}{{ t.amount | currency:'INR':'symbol':'1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noTx><app-empty-state icon="receipt" title="No transactions this month"></app-empty-state></ng-template>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card h-100"><div class="card-header bg-transparent fw-semibold">Expenses by category</div>
+        <div class="card-body">
+          <div *ngFor="let c of data.categoryExpenses" class="mb-3">
+            <div class="d-flex justify-content-between small"><span>{{ c.categoryName }}</span><span>{{ c.totalAmount | currency:'INR':'symbol':'1.0-0' }}</span></div>
+            <div class="progress" style="height:8px"><div class="progress-bar bg-danger" [style.width.%]="(c.totalAmount / maxCategory) * 100"></div></div>
+          </div>
+          <app-empty-state *ngIf="!data.categoryExpenses.length" icon="bar-chart" title="No expenses this month"></app-empty-state>
+        </div></div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-header bg-transparent fw-semibold d-flex justify-content-between">
+        Budget utilization <a routerLink="/budgets" class="small">Manage</a></div>
+        <div class="card-body">
+          <div *ngFor="let b of data.budgetUtilization" class="mb-3">
+            <div class="d-flex justify-content-between small"><span>{{ b.categoryName || 'Category #' + b.categoryId }}</span>
+              <span [class.text-danger]="budgetPercent(b) > 100">{{ budgetPercent(b) | number:'1.0-0' }}%</span></div>
+            <app-progress-bar [percent]="budgetPercent(b)" [showLabel]="false"></app-progress-bar>
+          </div>
+          <app-empty-state *ngIf="!data.budgetUtilization.length" icon="pie-chart" title="No budgets set"></app-empty-state>
+        </div></div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card h-100"><div class="card-header bg-transparent fw-semibold d-flex justify-content-between">
+        Active savings goals <a routerLink="/savings-goals" class="small">Manage</a></div>
+        <div class="card-body">
+          <div *ngFor="let g of data.activeSavingsGoals" class="mb-3">
+            <div class="d-flex justify-content-between small"><span>{{ g.goalName }}</span>
+              <span>{{ g.currentAmount | currency:'INR':'symbol':'1.0-0' }} / {{ g.targetAmount | currency:'INR':'symbol':'1.0-0' }}</span></div>
+            <app-progress-bar [percent]="goalPercent(g.currentAmount, g.targetAmount)" [invert]="true" [showLabel]="false"></app-progress-bar>
+          </div>
+          <app-empty-state *ngIf="!data.activeSavingsGoals.length" icon="piggy-bank" title="No active goals"></app-empty-state>
+        </div></div>
+    </div>
+  </div>
+</ng-container>

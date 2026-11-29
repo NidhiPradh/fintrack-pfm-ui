@@ -1,0 +1,31 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="btn-group w-100 mb-3">
+    <input type="radio" class="btn-check" id="rc-exp" formControlName="transactionType" value="Expense">
+    <label class="btn btn-outline-danger" for="rc-exp">Expense</label>
+    <input type="radio" class="btn-check" id="rc-inc" formControlName="transactionType" value="Income">
+    <label class="btn btn-outline-success" for="rc-inc">Income</label>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Account</label>
+      <select class="form-select" formControlName="accountId" [class.is-invalid]="form.controls.accountId.invalid && form.controls.accountId.touched">
+        <option [ngValue]="null" disabled>Select account</option>
+        <option *ngFor="let a of activeAccounts" [ngValue]="a.accountId">{{ a.accountName }}</option></select>
+      <app-field-error [control]="form.controls.accountId" label="Account"></app-field-error></div>
+    <div class="col-md-6"><label class="form-label">Category</label>
+      <select class="form-select" formControlName="categoryId" [class.is-invalid]="form.controls.categoryId.invalid && form.controls.categoryId.touched">
+        <option [ngValue]="null" disabled>Select category</option>
+        <option *ngFor="let c of availableCategories" [ngValue]="c.categoryId">{{ c.categoryName }}</option></select>
+      <app-field-error [control]="form.controls.categoryId" label="Category"></app-field-error></div>
+    <div class="col-md-4"><label class="form-label">Amount</label>
+      <input type="number" step="0.01" class="form-control" formControlName="amount" [class.is-invalid]="form.controls.amount.invalid && form.controls.amount.touched">
+      <app-field-error [control]="form.controls.amount" label="Amount"></app-field-error></div>
+    <div class="col-md-4"><label class="form-label">Frequency</label>
+      <select class="form-select" formControlName="frequency"><option *ngFor="let f of frequencies">{{ f }}</option></select></div>
+    <div class="col-md-4"><label class="form-label">First due date</label>
+      <input type="date" class="form-control" formControlName="nextDueDate"></div>
+  </div>
+  <div class="d-flex justify-content-end gap-2 mt-4">
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel.emit()" [disabled]="saving">Cancel</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving"><span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>Create</button>
+  </div>
+</form>

@@ -1,0 +1,41 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">From</label>
+      <select class="form-select" formControlName="fromAccountId" [class.is-invalid]="form.controls.fromAccountId.invalid && form.controls.fromAccountId.touched">
+        <option [ngValue]="null" disabled>Select source</option>
+        <option *ngFor="let a of active" [ngValue]="a.accountId">{{ a.accountName }}</option>
+      </select>
+      <div class="small text-muted mt-1" *ngIf="from">Balance: {{ from.currentBalance | currency:from.currencyCode:'symbol':'1.2-2' }}</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">To</label>
+      <select class="form-select" formControlName="toAccountId" [class.is-invalid]="form.controls.toAccountId.invalid && form.controls.toAccountId.touched">
+        <option [ngValue]="null" disabled>Select destination</option>
+        <option *ngFor="let a of active" [ngValue]="a.accountId">{{ a.accountName }}</option>
+      </select>
+    </div>
+    <div class="col-12" *ngIf="form.hasError('sameAccount')"><div class="alert alert-danger py-2 mb-0">Source and destination accounts must be different.</div></div>
+    <div class="col-12" *ngIf="currencyMismatch"><div class="alert alert-warning py-2 mb-0">These accounts use different currencies; the API may reject this transfer.</div></div>
+    <div class="col-md-6">
+      <label class="form-label">Amount</label>
+      <input type="number" step="0.01" class="form-control" formControlName="amount" [class.is-invalid]="(form.controls.amount.invalid && form.controls.amount.touched) || insufficient">
+      <app-field-error [control]="form.controls.amount" label="Amount"></app-field-error>
+      <div class="invalid-feedback d-block" *ngIf="insufficient">Insufficient balance in source account.</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Date &amp; time</label>
+      <input type="datetime-local" class="form-control" formControlName="transferDate">
+    </div>
+    <div class="col-12">
+      <label class="form-label">Description <span class="text-muted">(optional)</span></label>
+      <input class="form-control" formControlName="description" maxlength="200">
+    </div>
+  </div>
+  <div class="d-flex justify-content-end gap-2 mt-4">
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel.emit()" [disabled]="saving">Cancel</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving || insufficient">
+      <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>Transfer
+    </button>
+  </div>
+</form>

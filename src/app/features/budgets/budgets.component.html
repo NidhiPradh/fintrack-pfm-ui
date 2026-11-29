@@ -1,0 +1,29 @@
+<app-page-header title="Budgets" subtitle="Monthly spending limits per category" icon="pie-chart">
+  <input type="month" class="form-control" style="width:auto" [(ngModel)]="month" (ngModelChange)="load()">
+  <button class="btn btn-primary" (click)="showForm = true"><i class="bi bi-plus-lg me-1"></i>New budget</button>
+</app-page-header>
+
+<app-spinner [show]="loading"></app-spinner>
+<div class="row g-3" *ngIf="!loading">
+  <div class="col-md-6 col-xl-4" *ngFor="let b of budgets">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between">
+        <div class="fw-semibold">{{ b.categoryName || (b.categoryId | lookup:categories:'categoryId':'categoryName') }}</div>
+        <span class="badge text-bg-danger" *ngIf="percent(b) > 100"><i class="bi bi-exclamation-triangle me-1"></i>Overspent</span>
+      </div>
+      <div class="d-flex justify-content-between small text-muted mt-2">
+        <span>Spent {{ actual(b) | currency:'INR':'symbol':'1.0-0' }}</span>
+        <span>of {{ b.budgetAmount | currency:'INR':'symbol':'1.0-0' }}</span>
+      </div>
+      <app-progress-bar class="d-block mt-1" [percent]="percent(b)"></app-progress-bar>
+      <div class="small mt-1" [ngClass]="remaining(b) < 0 ? 'text-danger' : 'text-success'">
+        {{ remaining(b) < 0 ? 'Over by ' : 'Remaining ' }}{{ (remaining(b) < 0 ? -remaining(b) : remaining(b)) | currency:'INR':'symbol':'1.2-2' }}
+      </div>
+    </div></div>
+  </div>
+</div>
+<app-empty-state *ngIf="!loading && !budgets.length" icon="pie-chart" title="No budgets for this month" message="Create a budget to keep spending in check."></app-empty-state>
+
+<app-modal *ngIf="showForm" title="New budget" (closed)="showForm = false">
+  <app-budget-form [categories]="categories" [month]="month" [saving]="saving" (save)="save($event)" (cancel)="showForm = false"></app-budget-form>
+</app-modal>

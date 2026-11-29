@@ -1,0 +1,14 @@
+:root {
+  --ft-primary: #0f766e;
+  --ft-sidebar-bg: #0b1f2a;
+}
+body { background: #f4f6f9; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.btn-primary { --bs-btn-bg: var(--ft-primary); --bs-btn-border-color: var(--ft-primary);
+  --bs-btn-hover-bg: #0d5f58; --bs-btn-hover-border-color: #0d5f58;
+  --bs-btn-active-bg: #0b514b; --bs-btn-active-border-color: #0b514b; }
+.text-primary { color: var(--ft-primary) !important; }
+.card { border: 0; box-shadow: 0 1px 3px rgba(16, 24, 40, .08); border-radius: .75rem; }
+.table > :not(caption) > * > * { padding: .75rem; }
+.amount-income { color: #198754; font-weight: 600; }
+.amount-expense { color: #dc3545; font-weight: 600; }
+.cursor-pointer { cursor: pointer; }
