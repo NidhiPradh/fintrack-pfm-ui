@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { NotificationService } from '../../../core/services';
 
 @Component({ selector: 'app-login', standalone: false, templateUrl: './login.component.html' })
 export class LoginComponent {
@@ -15,14 +16,24 @@ export class LoginComponent {
     password: ['', [Validators.required]]
   });
 
-  constructor(private auth: AuthService, private router: Router, private route: ActivatedRoute) {}
+  constructor(private auth: AuthService, private router: Router, 
+    private route: ActivatedRoute, private notification: NotificationService) {}
 
   submit(): void {
-    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    if (this.form.invalid) 
+      { this.form.markAllAsTouched(); 
+        return; }
     this.loading = true;
     this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('returnUrl') || '/dashboard'),
-      error: () => (this.loading = false)
+      next: () => {
+        this.router.navigateByUrl(this.route.snapshot.queryParamMap.get('returnUrl') || '/dashboard'),
+      this.notification.success('Login successful!');
+      },
+      error: () => {
+        this.loading = false;
+        this.notification.error('Login failed. Please check your credentials and try again.');
+      }
     });
+  
   }
 }
