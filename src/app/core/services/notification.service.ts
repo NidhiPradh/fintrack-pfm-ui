@@ -7,7 +7,7 @@ export interface Toast { id: number; type: 'success' | 'danger' | 'warning' | 'i
 export class NotificationService {
   private seq = 0;
   private readonly subject = new BehaviorSubject<Toast[]>([]);
-  readonly toasts$ = this.subject.asObservable();
+  readonly toasts$ = this.subject.asObservable();//converted to observable from behaviour subject
 
   success(message: string) { this.push('success', message); }
   error(message: string) { this.push('danger', message, 6000); }
