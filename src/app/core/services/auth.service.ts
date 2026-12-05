@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of, tap, map, catchError, throwError } from 'rxjs';
 import { ApiService } from './api.service';
 import { TokenService } from './token.service';
-import { AuthResponse, LoginRequest, RegisterRequest, UserProfile } from '../models';
+import { AuthResponse, Country, District, LoginRequest, RegisterRequest, State, UserProfile } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -29,6 +29,16 @@ export class AuthService {
 
   register(req: RegisterRequest): Observable<unknown> {
     return this.api.post('auth/register', req);
+  }
+  getCountry(): Observable<Country[]> {
+    return this.api.get<Country[]>('auth/get-all-Countries');
+  }
+ getStatesByCountry(countryId: number): Observable<State[]> {
+    return this.api.get<State[]>(`auth/${countryId}/get-states-by-country`);
+  }
+
+  getDistrictsByState(stateId: number): Observable<District[]> {
+    return this.api.get<District[]>(`auth/${stateId}/get-districts-by-state`);
   }
 
   /** Called by the interceptor on 401. */

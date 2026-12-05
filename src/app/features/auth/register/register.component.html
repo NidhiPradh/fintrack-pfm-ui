@@ -22,6 +22,58 @@
            [class.is-invalid]="form.hasError('mismatch') && form.controls.confirmPassword.touched">
     <div class="invalid-feedback d-block" *ngIf="form.hasError('mismatch') && form.controls.confirmPassword.touched">Passwords do not match.</div>
   </div>
+  <!-- Country Dropdown -->
+<div class="mb-3">
+  <label class="form-label">Country</label>
+  <select class="form-select"
+          formControlName="countryId"
+          [class.is-invalid]="form.controls.countryId.invalid && form.controls.countryId.touched"
+          (change)="onCountryChange($event)">
+
+    <option [value]="''">Select Country</option>
+
+    <option *ngFor="let country of countries" [value]="country.countryId">
+      {{ country.countryName }}
+    </option>
+  </select>
+
+  <app-field-error [control]="form.controls.countryId" label="Country"></app-field-error>
+</div>
+
+<!-- State Dropdown -->
+<div class="mb-3">
+  <label class="form-label">State</label>
+  <select class="form-select"
+          formControlName="stateId"
+          [class.is-invalid]="form.controls.stateId.invalid && form.controls.stateId.touched"
+          (change)="onStateChange($event)">
+
+    <option [value]="''">Select State</option>
+
+    <option *ngFor="let state of states" [value]="state.stateId">
+      {{ state.stateName }}
+    </option>
+  </select>
+
+  <app-field-error [control]="form.controls.stateId" label="State"></app-field-error>
+</div>
+
+<!-- District Dropdown -->
+<div class="mb-3">
+  <label class="form-label">District</label>
+  <select class="form-select"
+          formControlName="districtId"
+          [class.is-invalid]="form.controls.districtId.invalid && form.controls.districtId.touched">
+
+    <option [value]="''">Select District</option>
+
+    <option *ngFor="let district of districts" [value]="district.districtId">
+      {{ district.districtName }}
+    </option>
+  </select>
+
+  <app-field-error [control]="form.controls.districtId" label="District"></app-field-error>
+</div>
   <button class="btn btn-primary w-100" type="submit" [disabled]="loading">
     <span *ngIf="loading" class="spinner-border spinner-border-sm me-1"></span>Create account
   </button>
