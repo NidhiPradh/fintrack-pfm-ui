@@ -16,7 +16,7 @@ import { ProfileComponent } from '../features/profile/profile.component';
 
 const DECLARATIONS = [
   PageHeaderComponent, StatCardComponent, ModalComponent, ConfirmDialogComponent, SpinnerComponent,
-  EmptyStateComponent,ProfileComponent, FieldErrorComponent, ProgressBarComponent, ToastContainerComponent, LookupPipe
+  EmptyStateComponent, FieldErrorComponent, ProgressBarComponent, ToastContainerComponent, LookupPipe
 ];
 
 /** Reusable UI + common Angular modules. Import into every feature module. */

@@ -10,3 +10,4 @@ export * from './budget.service';
 export * from './savings-goal.service';
 export * from './recurring.service';
 export * from './dashboard.service';
+export * from './profile.service';
