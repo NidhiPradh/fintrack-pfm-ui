@@ -1,9 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import {FormBuilder,FormGroup,Validators} from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ProfileService } from '../../core/services';
 import { RegisterRequest } from '../../core/models';
-
-
 
 @Component({
   selector: 'app-profile',
@@ -14,13 +12,15 @@ export class ProfileComponent implements OnInit, OnDestroy {
   profileForm!: FormGroup;
   selectedFile: File | null = null;
   imagePreview: string | null = null;
-  existingImageUrl: string | null = null;
+  ImageUrl: File | null = null;
+  phoneNumber: string | null = null;
   loading = false;
   saving = false;
 
   constructor(
     private fb: FormBuilder,
-    private profileService: ProfileService) { }
+    private profileService: ProfileService,
+  ) {}
 
   ngOnInit(): void {
     // 1. Create the form
@@ -33,11 +33,11 @@ export class ProfileComponent implements OnInit, OnDestroy {
   createForm(): void {
     this.profileForm = this.fb.group({
       fullName: ['', Validators.required],
-      email: ['', [Validators.required,Validators.email]],
+      email: ['', [Validators.required, Validators.email]],
       countryId: [null],
       stateId: [null],
-      districtId: [null]
-        });
+      districtId: [null],
+    });
   }
 
   // Fetch existing profile
@@ -49,25 +49,25 @@ export class ProfileComponent implements OnInit, OnDestroy {
         this.profileForm.patchValue({
           fullName: response.fullName,
           email: response.email,
-          phone: response.phoneNumber,
           countryId: response.countryId,
           stateId: response.stateId,
-          districtId: response.districtId
+          districtId: response.districtId,
         });
-        this.existingImageUrl = response.profilePicture || null;
+        this.ImageUrl = response.profilePicture || null;
+        this.phoneNumber = response.phoneNumber || null;
+
         this.loading = false;
       },
 
       error: (error) => {
         console.error('Error loading profile', error);
         this.loading = false;
-      }
+      },
     });
   }
 
   // Select profile picture
   onFileSelected(event: Event): void {
-
     const input = event.target as HTMLInputElement;
 
     if (!input.files || input.files.length === 0) {
@@ -110,17 +110,14 @@ export class ProfileComponent implements OnInit, OnDestroy {
     const formData = new FormData();
 
     // Add text fields
-    Object.keys(this.profileForm.value).forEach(key => {
+    Object.keys(this.profileForm.value).forEach((key) => {
       const value = this.profileForm.get(key)?.value;
       formData.append(key, value === null ? '' : String(value));
     });
 
     // Add image only if user selected a new one
     if (this.selectedFile) {
-      formData.append(
-        'profilePicture',
-        this.selectedFile
-      );
+      formData.append('profilePicture', this.selectedFile);
     }
 
     this.profileService.updateProfile(formData).subscribe({
@@ -137,25 +134,16 @@ export class ProfileComponent implements OnInit, OnDestroy {
         console.error('Error updating profile', error);
         alert('Unable to update profile');
         this.saving = false;
-
-      }
-
+      },
     });
-
   }
 
   // Get current image
-  get profileImage(): string {
-
-    return this.imagePreview ||
-           this.existingImageUrl ||
-           'assets/default-profile.png';
-
+  get profileImage(): File | string {
+    return this.imagePreview || this.ImageUrl || 'assets/default-profile.png';
   }
 
   ngOnDestroy(): void {
-
     // Release object URL resources if using object URLs in future
   }
-
 }

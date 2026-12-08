@@ -10,7 +10,7 @@ export interface RegisterRequest {
    countryId?: number;
    stateId?: number;
    districtId?: number;
-   profilePicture?: string;
+   profilePicture?: File|null;
    phoneNumber?: string;
   }
 export interface RefreshRequest {

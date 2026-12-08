@@ -27,8 +27,8 @@ export class AuthService {
     );
   }
 
-  register(req: RegisterRequest): Observable<unknown> {
-    return this.api.post('auth/register', req);
+  register(formData: FormData): Observable<unknown> {
+    return this.api.post('auth/register', formData);
   }
   getCountry(): Observable<Country[]> {
     return this.api.get<Country[]>('auth/get-all-Countries');
