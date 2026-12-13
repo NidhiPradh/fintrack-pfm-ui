@@ -3,12 +3,15 @@ export interface LoginRequest {
  password: string; 
 }
 export interface RegisterRequest {
+   userId?: number;
    fullName: string; 
    email: string; 
    password: string; 
    countryId?: number;
    stateId?: number;
    districtId?: number;
+   profilePicture?: string;
+   phoneNumber?: string;
   }
 export interface RefreshRequest {
    refreshToken: string; 
@@ -26,6 +29,7 @@ export interface UserProfile {
   userId?: number;
   fullName: string;
   email: string;
+
  
 }
 export interface Country {

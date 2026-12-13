@@ -2,7 +2,6 @@ import { NgModule, LOCALE_ID, provideBrowserGlobalErrorListeners, provideZoneCha
 import { registerLocaleData } from '@angular/common';
 import localeEnIn from '@angular/common/locales/en-IN';
 import { BrowserModule } from '@angular/platform-browser';
-
 import { AppRoutingModule } from './app-routing-module';
 import { App } from './app';
 import { CoreModule } from './core/core.module';

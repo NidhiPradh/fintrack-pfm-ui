@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/guards/auth.guard';
 import { MainLayoutComponent } from './layout/main-layout.component';
 import { AuthLayoutComponent } from './layout/auth-layout.component';
+import { ProfileComponent } from './features/profile/profile.component';
 
 const routes: Routes = [
   {
@@ -25,7 +26,8 @@ const routes: Routes = [
       { path: 'transfers', loadChildren: () => import('./features/transfers/transfers.module').then(m => m.TransfersModule) },
       { path: 'budgets', loadChildren: () => import('./features/budgets/budgets.module').then(m => m.BudgetsModule) },
       { path: 'savings-goals', loadChildren: () => import('./features/savings-goals/savings-goals.module').then(m => m.SavingsGoalsModule) },
-      { path: 'recurring', loadChildren: () => import('./features/recurring/recurring.module').then(m => m.RecurringModule) }
+      { path: 'recurring', loadChildren: () => import('./features/recurring/recurring.module').then(m => m.RecurringModule) },
+      { path: 'profile', loadChildren: () => import('./features/profile/profile.module').then(m => m.ProfileModule) }
     ]
   },
   { path: '**', redirectTo: '' }

@@ -1,14 +1,17 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
-export interface Toast { id: number; type: 'success' | 'danger' | 'warning' | 'info'; message: string; }
+export interface Toast 
+{ id: number;
+  type: 'success' | 'danger' | 'warning' | 'info'; 
+  message: string; 
+}
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private seq = 0;
   private readonly subject = new BehaviorSubject<Toast[]>([]);
   readonly toasts$ = this.subject.asObservable();//converted to observable from behaviour subject
-
   success(message: string) { this.push('success', message); }
   error(message: string) { this.push('danger', message, 6000); }
   warning(message: string) { this.push('warning', message); }

@@ -1,10 +1,13 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../../core/services/auth.service';
+import { AuthService } from '../../../core/services';
 import { NotificationService } from '../../../core/services';
 
-@Component({ selector: 'app-login', standalone: false, templateUrl: './login.component.html' })
+@Component({ selector: 'app-login', 
+  standalone: false, 
+  templateUrl: './login.component.html'
+ })
 export class LoginComponent {
   private readonly fb = inject(FormBuilder);
   loading = false;
@@ -21,8 +24,10 @@ export class LoginComponent {
 
   submit(): void {
     if (this.form.invalid) 
-      { this.form.markAllAsTouched(); 
-        return; }
+      { 
+        this.form.markAllAsTouched(); 
+        return; 
+      }
     this.loading = true;
     this.auth.login(this.form.getRawValue()).subscribe({
       next: () => {
